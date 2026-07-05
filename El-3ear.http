@@ -1,0 +1,6 @@
+@El_3ear_HostAddress = http://localhost:5117
+
+GET {{El_3ear_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
