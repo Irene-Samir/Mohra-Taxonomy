@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using El_3ear.Dtos;
 using El_3ear.Models;
+using El_3ear.Services;
 using static El_3ear.Dtos.AnimalDtos;
 using static El_3ear.Dtos.CategoryDtos;
 
@@ -13,8 +14,7 @@ namespace El_3ear.Mapping
             // ===========================
             // Category
             // ===========================
-
-            CreateMap<Category, CategoryDtos>();
+            CreateMap<Category, GetCategoryDto>();
 
             CreateMap<CreateCategoryDto, Category>()
                 .ForMember(dest => dest.ImageUrl,
@@ -46,6 +46,23 @@ namespace El_3ear.Mapping
            
 
             CreateMap<UploadAnimalImageDto, AnimalImage>();
+
+            //=====================
+            //FavoriteAnimal
+
+            CreateMap<FavoriteAnimal, FavoriteAnimalDtos.FavoriteAnimalDto>()
+    .ForMember(dest => dest.AnimalName,
+        opt => opt.MapFrom(src => src.Animal.Name));
+            //=====================
+            //FavoriteCategory
+
+            CreateMap<FavoriteCategory, FavoriteCategoryDtos.FavoriteCategoryDto>()
+    .ForMember(dest => dest.CategoryName,
+        opt => opt.MapFrom(src => src.Category.Name));
+
+
+
+            CreateMap<ChatHistory, ChatHistoryDtos.ChatHistoryDto>();
         }
     }
 }

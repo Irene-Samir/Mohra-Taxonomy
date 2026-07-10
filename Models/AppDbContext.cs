@@ -1,17 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
-
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 namespace El_3ear.Models;
 
-public partial class AppDbContext : DbContext
+public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
-    public AppDbContext()
-    {
-    }
+
 
     public AppDbContext(DbContextOptions<AppDbContext> options)
-        : base(options)
+       : base(options)
     {
     }
 
@@ -20,10 +18,14 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<AnimalImage> AnimalImages { get; set; }
 
     public virtual DbSet<Category> Categories { get; set; }
+    public virtual DbSet<ChatHistory> ChatHistories { get; set; }
+    public virtual DbSet<FavoriteAnimal> FavoriteAnimals { get; set; }
+     public virtual DbSet<FavoriteCategory> FavoriteCategories { get; set; }
 
-    
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.Entity<Animal>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Animals__3214EC0722E0CC85");
@@ -61,9 +63,68 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.ParentId)
                 .HasConstraintName("FK__Categorie__Paren__37A5467C");
         });
+        modelBuilder.Entity<ChatHistory>(entity =>
+        {
+            entity.HasKey(e => e.Id);
 
-        OnModelCreatingPartial(modelBuilder);
+            entity.Property(e => e.Question)
+                  .IsRequired();
+
+            entity.Property(e => e.Answer)
+                  .IsRequired();
+
+            entity.Property(e => e.CreatedAt)
+                  .HasDefaultValueSql("GETUTCDATE()");
+
+            entity.HasOne(e => e.User)
+                  .WithMany(u => u.ChatHistories)
+                  .HasForeignKey(e => e.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<FavoriteAnimal>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.CreatedAt)
+                  .HasDefaultValueSql("GETUTCDATE()");
+
+            entity.HasOne(e => e.User)
+                  .WithMany(u => u.FavoriteAnimals)
+                  .HasForeignKey(e => e.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Animal)
+                  .WithMany(a => a.FavoriteAnimals)
+                  .HasForeignKey(e => e.AnimalId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(e => new { e.UserId, e.AnimalId })
+                  .IsUnique();
+        });
+        modelBuilder.Entity<FavoriteCategory>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.CreatedAt)
+                  .HasDefaultValueSql("GETUTCDATE()");
+
+            entity.HasOne(e => e.User)
+                  .WithMany(u => u.FavoriteCategories)
+                  .HasForeignKey(e => e.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Category)
+                  .WithMany(c => c.FavoriteCategories)
+                  .HasForeignKey(e => e.CategoryId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(e => new { e.UserId, e.CategoryId })
+                  .IsUnique();
+        });
+
+
     }
 
-    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+
+  
 }

@@ -17,6 +17,6 @@ public partial class Category
     public virtual ICollection<Animal> Animals { get; set; } = new List<Animal>();
 
     public virtual ICollection<Category> InverseParent { get; set; } = new List<Category>();
-
+    public virtual ICollection<FavoriteCategory> FavoriteCategories { get; set; } = new List<FavoriteCategory>();
     public virtual Category? Parent { get; set; }
 }

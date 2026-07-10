@@ -19,6 +19,7 @@ public partial class Animal
     public int CategoryId { get; set; }
 
     public virtual ICollection<AnimalImage> AnimalImages { get; set; } = new List<AnimalImage>();
+    public virtual ICollection<FavoriteAnimal> FavoriteAnimals { get; set; } = new List<FavoriteAnimal>();
 
     public virtual Category Category { get; set; } = null!;
 }
