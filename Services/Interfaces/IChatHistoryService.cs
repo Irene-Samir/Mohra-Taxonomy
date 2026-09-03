@@ -4,12 +4,15 @@ namespace El_3ear.Services.Interfaces
 {
     public interface IChatHistoryService
     {
-        Task<ChatHistoryDtos.ChatHistoryDto> SendMessageAsync(string userId, ChatHistoryDtos.SendMessageDto dto);
+        Task<ChatHistoryDtos.ChatHistoryDto> SendMessageAsync(
+           int chatSessionId,
+            ChatHistoryDtos.SendMessageDto dto);
 
-        Task<List<ChatHistoryDtos.ChatHistoryDto>> GetUserHistoryAsync(string userId);
+        Task<List<ChatHistoryDtos.ChatHistoryDto>> GetChatHistoryAsync(
+ int chatSessionId);
 
-        Task<bool> DeleteChatAsync(string userId, int chatId);
+        Task<bool> DeleteMessageAsync(int messageId);
 
-        Task<bool> ClearHistoryAsync(string userId);
+        Task<bool> ClearChatAsync(int chatSessionId);
     }
 }

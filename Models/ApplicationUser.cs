@@ -13,7 +13,8 @@ namespace El_3ear.Models
 
         public virtual ICollection<FavoriteCategory> FavoriteCategories { get; set; } = new List<FavoriteCategory>();
 
-        public virtual ICollection<ChatHistory> ChatHistories { get; set; } = new List<ChatHistory>();
+
+        public virtual ICollection<ChatSession> ChatSessions { get; set; } = new List<ChatSession>();
 
     }
 }

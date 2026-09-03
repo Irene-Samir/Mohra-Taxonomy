@@ -4,7 +4,9 @@
     {
         public int Id { get; set; }
 
-        public string UserId { get; set; } = null!;
+        public int ChatSessionId { get; set; }
+
+        
 
         public string Question { get; set; } = null!;
 
@@ -12,7 +14,9 @@
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        // Navigation Properties
-        public virtual ApplicationUser User { get; set; } = null!;
+        // Navigation
+        public virtual ChatSession ChatSession { get; set; } = null!;
+
+      
     }
 }

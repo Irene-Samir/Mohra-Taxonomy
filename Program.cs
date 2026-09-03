@@ -25,6 +25,18 @@ namespace El_3ear
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
+            // Add CORS policy for Angular frontend
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAngularLocal", policy =>
+                {
+                    policy.WithOrigins("http://localhost:4200")
+                          .AllowAnyMethod()
+                          .AllowAnyHeader()
+                          .AllowCredentials();
+                });
+            });
             builder.Services.AddAutoMapper(Assembly.GetExecutingAssembly());
             builder.Services.AddScoped<IAnimalService, AnimalService>();
             builder.Services.AddScoped <ICategoryService, CategoryService>();
@@ -33,7 +45,18 @@ namespace El_3ear
             builder.Services.AddScoped<IFavoriteAnimalService, FavoriteAnimalService>();
             builder.Services.AddScoped<IFavoriteCategoryService, FavoriteCategoryService>();
             builder.Services.AddScoped<IChatHistoryService, ChatHistoryService>();
+            builder.Services.AddScoped<IChatSessionService, ChatSessionService>();
+            builder.Services.AddScoped<ITaxonomyService, TaxonomyService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddHttpClient<IAIService, OpenRouterService>();
+            builder.Services.AddHttpClient<GbifService>();
+            builder.Services.AddHttpClient<IAnimalImageImportService, AnimalImageImportService>();
+            builder.Services.AddHttpClient<IWikimediaService, WikimediaService>();
+            builder.Services.Configure<OpenRouterSettings>(
+    builder.Configuration.GetSection("OpenRouter"));
+            
+            
+
 
 
             builder.Services.AddDbContext<AppDbContext>(options =>
@@ -116,6 +139,7 @@ namespace El_3ear
             }
 
             app.UseHttpsRedirection();
+            app.UseCors("AllowAngularLocal");
             app.UseStaticFiles();
             app.UseAuthentication();
             app.UseAuthorization(); ;

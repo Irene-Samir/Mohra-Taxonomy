@@ -12,6 +12,6 @@ public partial class AnimalImage
     public string? ImageUrl { get; set; } = null!;
 
     public string? Description { get; set; }
-
+    public string? Type { get; set; }
     public virtual Animal Animal { get; set; } = null!;
 }

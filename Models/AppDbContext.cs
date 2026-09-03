@@ -21,6 +21,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public virtual DbSet<ChatHistory> ChatHistories { get; set; }
     public virtual DbSet<FavoriteAnimal> FavoriteAnimals { get; set; }
      public virtual DbSet<FavoriteCategory> FavoriteCategories { get; set; }
+    public DbSet<ChatSession> ChatSessions { get; set; }
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -76,10 +77,11 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.CreatedAt)
                   .HasDefaultValueSql("GETUTCDATE()");
 
-            entity.HasOne(e => e.User)
-                  .WithMany(u => u.ChatHistories)
-                  .HasForeignKey(e => e.UserId)
-                  .OnDelete(DeleteBehavior.Cascade);
+          
+            entity.HasOne(e => e.ChatSession)
+                  .WithMany(s => s.Messages)
+                  .HasForeignKey(e => e.ChatSessionId)
+                  .OnDelete(DeleteBehavior.NoAction);
         });
         modelBuilder.Entity<FavoriteAnimal>(entity =>
         {
@@ -120,6 +122,22 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
             entity.HasIndex(e => new { e.UserId, e.CategoryId })
                   .IsUnique();
+        });
+        modelBuilder.Entity<ChatSession>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Title)
+                  .HasMaxLength(200)
+                  .IsRequired();
+
+            entity.Property(e => e.CreatedAt)
+                  .HasDefaultValueSql("GETUTCDATE()");
+
+            entity.HasOne(e => e.User)
+                  .WithMany(u => u.ChatSessions)
+                  .HasForeignKey(e => e.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
 
 

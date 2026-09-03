@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -8,6 +8,7 @@ using El_3ear.Helpers;
 using El_3ear.Models;
 using El_3ear.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace El_3ear.Services
@@ -17,15 +18,17 @@ namespace El_3ear.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly JwtSettings _jwtSettings;
+
         public AuthService(
-       UserManager<ApplicationUser> userManager,
-       RoleManager<IdentityRole> roleManager,
-       IOptions<JwtSettings> jwtSettings)
+            UserManager<ApplicationUser> userManager,
+            RoleManager<IdentityRole> roleManager,
+            IOptions<JwtSettings> jwtSettings)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _jwtSettings = jwtSettings.Value;
         }
+
         public async Task<AuthResponseDto?> LoginAsync(LoginDto dto)
         {
             var user = await _userManager.FindByEmailAsync(dto.Email);
@@ -40,6 +43,7 @@ namespace El_3ear.Services
 
             return await CreateJwtToken(user);
         }
+
         private async Task<AuthResponseDto> CreateJwtToken(ApplicationUser user)
         {
             var userClaims = await _userManager.GetClaimsAsync(user);
@@ -49,12 +53,14 @@ namespace El_3ear.Services
 
             var claims = new[]
             {
-        new Claim(JwtRegisteredClaimNames.Sub, user.Id),
-        new Claim(JwtRegisteredClaimNames.Email, user.Email!),
-        new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-        new Claim(ClaimTypes.NameIdentifier, user.Id),
-        new Claim(ClaimTypes.Name, user.FullName ?? "")
-    }
+                new Claim(JwtRegisteredClaimNames.Sub, user.Id),
+                new Claim(JwtRegisteredClaimNames.Email, user.Email!),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new Claim(ClaimTypes.NameIdentifier, user.Id),
+                new Claim(ClaimTypes.Name, user.FullName ?? ""),
+                new Claim("university", user.University ?? ""),
+                new Claim("faculty", user.Faculty ?? "")
+            }
             .Union(userClaims)
             .Union(roleClaims);
 
@@ -84,6 +90,7 @@ namespace El_3ear.Services
                 Roles = roles
             };
         }
+
         public async Task<string> RegisterAsync(RegisterDto dto)
         {
             if (dto.Password != dto.ConfirmPassword)
@@ -98,7 +105,9 @@ namespace El_3ear.Services
             {
                 FullName = dto.FullName,
                 Email = dto.Email,
-                UserName = dto.Email
+                UserName = dto.Email,
+                University = dto.University,
+                Faculty = dto.Faculty
             };
 
             var result = await _userManager.CreateAsync(user, dto.Password);
@@ -108,12 +117,36 @@ namespace El_3ear.Services
                 return string.Join(" | ", result.Errors.Select(e => e.Description));
             }
 
-            // إنشاء Role User لو مش موجود
-            await _userManager.AddToRoleAsync(user, "User");
+            // التأكد من وجود Role User
+            if (!await _roleManager.RoleExistsAsync("User"))
+            {
+                await _roleManager.CreateAsync(new IdentityRole("User"));
+            }
+
             // إضافة المستخدم للـ Role
             await _userManager.AddToRoleAsync(user, "User");
 
             return "User registered successfully.";
+        }
+
+        public async Task<int> GetUsersCountAsync()
+        {
+            return await _userManager.Users.CountAsync();
+        }
+
+        public async Task<List<UserDto>> GetUsersAsync()
+        {
+            return await _userManager.Users
+                .AsNoTracking()
+                .Select(u => new UserDto
+                {
+                    Id = u.Id,
+                    Email = u.Email ?? "",
+                    FullName = u.FullName ?? "",
+                    University = u.University,
+                    Faculty = u.Faculty
+                })
+                .ToListAsync();
         }
     }
 }

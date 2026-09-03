@@ -1,5 +1,6 @@
-﻿using El_3ear.Dtos;
+using El_3ear.Dtos;
 using El_3ear.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace El_3ear.Controllers
@@ -35,6 +36,22 @@ namespace El_3ear.Controllers
                 return Unauthorized("Invalid Email or Password");
 
             return Ok(result);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet("users/count")]
+        public async Task<IActionResult> GetUsersCount()
+        {
+            var count = await _authService.GetUsersCountAsync();
+            return Ok(count);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet("users")]
+        public async Task<IActionResult> GetUsers()
+        {
+            var users = await _authService.GetUsersAsync();
+            return Ok(users);
         }
     }
 }

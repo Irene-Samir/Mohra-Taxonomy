@@ -63,6 +63,7 @@ namespace El_3ear.Mapping
 
 
             CreateMap<ChatHistory, ChatHistoryDtos.ChatHistoryDto>();
+            CreateMap<ChatSession, ChatSessionDtos.ChatSessionDto>();
         }
     }
 }

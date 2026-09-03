@@ -1,4 +1,4 @@
-﻿using El_3ear.Dtos;
+using El_3ear.Dtos;
 
 namespace El_3ear.Services.Interfaces
 {
@@ -6,5 +6,7 @@ namespace El_3ear.Services.Interfaces
     {
         Task<AuthResponseDto?> LoginAsync(LoginDto dto);
         Task<string> RegisterAsync(RegisterDto dto);
+        Task<int> GetUsersCountAsync();
+        Task<List<UserDto>> GetUsersAsync();
     }
 }

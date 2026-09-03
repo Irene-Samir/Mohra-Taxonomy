@@ -6,7 +6,7 @@ namespace El_3ear.Models;
 public partial class Animal
 {
     public int Id { get; set; }
-
+       public int GbifKey { get; set; }   // جديد
     public string Name { get; set; } = null!;
 
     public string? Description { get; set; }

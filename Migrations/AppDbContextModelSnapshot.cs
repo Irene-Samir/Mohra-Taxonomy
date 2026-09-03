@@ -40,6 +40,9 @@ namespace El_3ear.Migrations
                     b.Property<string>("Diet")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("GbifKey")
+                        .HasColumnType("int");
+
                     b.Property<string>("Habitat")
                         .HasColumnType("nvarchar(max)");
 
@@ -77,6 +80,9 @@ namespace El_3ear.Migrations
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Type")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id")
                         .HasName("PK__AnimalIm__3214EC07E5B81270");
@@ -208,6 +214,9 @@ namespace El_3ear.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("ChatSessionId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
@@ -217,6 +226,31 @@ namespace El_3ear.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChatSessionId");
+
+                    b.ToTable("ChatHistories");
+                });
+
+            modelBuilder.Entity("El_3ear.Models.ChatSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -225,7 +259,7 @@ namespace El_3ear.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ChatHistories");
+                    b.ToTable("ChatSessions");
                 });
 
             modelBuilder.Entity("El_3ear.Models.FavoriteAnimal", b =>
@@ -455,8 +489,19 @@ namespace El_3ear.Migrations
 
             modelBuilder.Entity("El_3ear.Models.ChatHistory", b =>
                 {
+                    b.HasOne("El_3ear.Models.ChatSession", "ChatSession")
+                        .WithMany("Messages")
+                        .HasForeignKey("ChatSessionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("ChatSession");
+                });
+
+            modelBuilder.Entity("El_3ear.Models.ChatSession", b =>
+                {
                     b.HasOne("El_3ear.Models.ApplicationUser", "User")
-                        .WithMany("ChatHistories")
+                        .WithMany("ChatSessions")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -562,7 +607,7 @@ namespace El_3ear.Migrations
 
             modelBuilder.Entity("El_3ear.Models.ApplicationUser", b =>
                 {
-                    b.Navigation("ChatHistories");
+                    b.Navigation("ChatSessions");
 
                     b.Navigation("FavoriteAnimals");
 
@@ -576,6 +621,11 @@ namespace El_3ear.Migrations
                     b.Navigation("FavoriteCategories");
 
                     b.Navigation("InverseParent");
+                });
+
+            modelBuilder.Entity("El_3ear.Models.ChatSession", b =>
+                {
+                    b.Navigation("Messages");
                 });
 #pragma warning restore 612, 618
         }

@@ -16,11 +16,12 @@ namespace El_3ear.Controllers
             _animalService = animalService;
         }
 
-        // Get All Animals
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll(
+     [FromQuery] int page = 1,
+     [FromQuery] int pageSize = 24)
         {
-            var animals = await _animalService.GetAllAsync();
+            var animals = await _animalService.GetAllAsync(page, pageSize);
 
             return Ok(animals);
         }
@@ -80,6 +81,19 @@ namespace El_3ear.Controllers
                 return NotFound();
 
             return NoContent();
+        }
+        [HttpGet("count")]
+        public async Task<IActionResult> GetAnimalsCount()
+        {
+            var count = await _animalService.GetAnimalsCountAsync();
+            return Ok(count);
+        }
+        [HttpGet("category/{categoryId}")]
+        public async Task<IActionResult> GetByCategory(int categoryId)
+        {
+            var animals = await _animalService.GetByCategoryAsync(categoryId);
+
+            return Ok(animals);
         }
     }
 }

@@ -102,5 +102,36 @@ namespace El_3ear.Services
 
             return true;
         }
+
+        public async Task<Category> GetOrCreateCategoryAsync(
+    string name,
+    string rank,
+    int? parentId)
+        {
+            var category = await _context.Categories
+                .FirstOrDefaultAsync(c =>
+                    c.Name == name &&
+                    c.Rank == rank);
+
+            if (category != null)
+                return category;
+
+            category = new Category
+            {
+                Name = name,
+                Rank = rank,
+                ParentId = parentId,
+                ImageUrl = "",
+                Description = null
+            };
+
+            _context.Categories.Add(category);
+
+            await _context.SaveChangesAsync();
+
+            return category;
+        }
+
+
     }
 }
